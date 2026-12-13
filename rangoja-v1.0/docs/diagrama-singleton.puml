@@ -1,0 +1,22 @@
+@startuml
+class IdentificadorPedido <<interface>> {
+  + proximoId(): String
+}
+class GeradorIdentificadoresPedido <<Singleton>> {
+  - INSTANCIA: GeradorIdentificadoresPedido
+  - sequencia: AtomicLong
+  - GeradorIdentificadoresPedido()
+  + getInstance(): GeradorIdentificadoresPedido
+  + proximoId(): String
+}
+class CriadorPedido {
+  - geradorIds: IdentificadorPedido
+}
+IdentificadorPedido <|.. GeradorIdentificadoresPedido
+CriadorPedido --> IdentificadorPedido : recebe por construtor
+note right of GeradorIdentificadoresPedido
+  Instância única criada
+  antecipadamente. AtomicLong
+  protege o incremento.
+end note
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+abstract class CriadorPedido {
+  + criarPedido(cliente, restaurante): Pedido
+  # instanciarPedido(id, cliente, restaurante): Pedido
+}
+class CriadorPedidoAplicativo
+class CriadorPedidoBalcao
+class CriadorPedidoTelefone
+class Pedido
+CriadorPedido <|-- CriadorPedidoAplicativo
+CriadorPedido <|-- CriadorPedidoBalcao
+CriadorPedido <|-- CriadorPedidoTelefone
+CriadorPedido ..> Pedido : cria
+note bottom of CriadorPedidoAplicativo
+  Entrega = sim
+  Taxa de atendimento = R$ 0,00
+end note
+note bottom of CriadorPedidoBalcao
+  Entrega = não
+  Taxa de atendimento = R$ 0,00
+end note
+note bottom of CriadorPedidoTelefone
+  Entrega = sim
+  Taxa de atendimento = R$ 2,50
+end note
+@enduml

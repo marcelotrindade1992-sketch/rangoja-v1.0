@@ -1,0 +1,38 @@
+@startuml
+interface FabricaPagamento {
+  + criarProcessador(): ProcessadorPagamento
+  + criarGeradorComprovante(): GeradorComprovante
+  + criarValidadorAntifraude(): ValidadorAntifraude
+}
+interface ProcessadorPagamento
+interface GeradorComprovante
+interface ValidadorAntifraude
+class PagFacilFactory
+class BancoDoValeFactory
+class PagFacilProcessador
+class PagFacilComprovante
+class PagFacilAntifraude
+class BancoDoValeProcessador
+class BancoDoValeComprovante
+class BancoDoValeAntifraude
+class ServicoPagamento
+FabricaPagamento <|.. PagFacilFactory
+FabricaPagamento <|.. BancoDoValeFactory
+ProcessadorPagamento <|.. PagFacilProcessador
+GeradorComprovante <|.. PagFacilComprovante
+ValidadorAntifraude <|.. PagFacilAntifraude
+ProcessadorPagamento <|.. BancoDoValeProcessador
+GeradorComprovante <|.. BancoDoValeComprovante
+ValidadorAntifraude <|.. BancoDoValeAntifraude
+PagFacilFactory ..> PagFacilProcessador : cria
+PagFacilFactory ..> PagFacilComprovante : cria
+PagFacilFactory ..> PagFacilAntifraude : cria
+BancoDoValeFactory ..> BancoDoValeProcessador : cria
+BancoDoValeFactory ..> BancoDoValeComprovante : cria
+BancoDoValeFactory ..> BancoDoValeAntifraude : cria
+ServicoPagamento --> FabricaPagamento : recebe
+note bottom of ServicoPagamento
+  Trabalha com abstrações e recebe
+  todos os produtos da mesma família.
+end note
+@enduml

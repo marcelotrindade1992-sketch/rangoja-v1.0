@@ -1,0 +1,129 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "dominio" {
+  class Cliente
+  class CatalogoRestaurantes {
+    + cadastrar(restaurante)
+    + listarTodos(): List~Restaurante~
+  }
+  class Restaurante {
+    - nome: String
+    - endereco: String
+    - cardapio: List~ItemCardapio~
+    + adicionarItem(item)
+  }
+  class ItemCardapio {
+    - codigo: String
+    - nome: String
+    - descricao: String
+    - preco: BigDecimal
+    - categoria: CategoriaItem
+    - tempoPreparoMinutos: int
+  }
+  enum CategoriaItem
+  enum CanalVenda
+  class Pedido {
+    - identificador: String
+    - possuiEntrega: boolean
+    - taxaServicoPercentual: BigDecimal
+    - taxaAtendimento: BigDecimal
+    + adicionarItem(item, quantidade)
+    + calcularSubtotal(): BigDecimal
+    + calcularTotal(): BigDecimal
+  }
+  class ItemPedido
+  CatalogoRestaurantes "1" o-- "0..*" Restaurante
+  Restaurante "1" o-- "0..*" ItemCardapio
+  Pedido "1" *-- "1..*" ItemPedido
+  ItemPedido "*" --> "1" ItemCardapio
+  Pedido "*" --> "1" Cliente
+  Pedido "*" --> "1" Restaurante
+  Pedido --> CanalVenda
+}
+
+package "singleton" {
+  interface IdentificadorPedido {
+    + proximoId(): String
+  }
+  class GeradorIdentificadoresPedido <<Singleton>> {
+    - INSTANCIA: GeradorIdentificadoresPedido
+    - sequencia: AtomicLong
+    - GeradorIdentificadoresPedido()
+    + getInstance(): GeradorIdentificadoresPedido
+    + proximoId(): String
+  }
+  IdentificadorPedido <|.. GeradorIdentificadoresPedido
+}
+
+package "factory method" {
+  abstract class CriadorPedido {
+    - geradorIds: IdentificadorPedido
+    - configuracao: ConfiguracaoPlataforma
+    + criarPedido(cliente, restaurante): Pedido
+    # instanciarPedido(id, cliente, restaurante): Pedido
+  }
+  class CriadorPedidoAplicativo
+  class CriadorPedidoBalcao
+  class CriadorPedidoTelefone
+  CriadorPedido <|-- CriadorPedidoAplicativo
+  CriadorPedido <|-- CriadorPedidoBalcao
+  CriadorPedido <|-- CriadorPedidoTelefone
+  CriadorPedido --> IdentificadorPedido
+  CriadorPedido ..> Pedido : cria
+}
+
+package "config" {
+  class ConfiguracaoPlataforma {
+    - taxaServicoPercentual: BigDecimal
+    - raioMaximoEntregaKm: BigDecimal
+  }
+}
+CriadorPedido --> ConfiguracaoPlataforma : recebe por construtor
+
+package "abstract factory" {
+  interface FabricaPagamento {
+    + criarProcessador(): ProcessadorPagamento
+    + criarGeradorComprovante(): GeradorComprovante
+    + criarValidadorAntifraude(): ValidadorAntifraude
+  }
+  interface ProcessadorPagamento
+  interface GeradorComprovante
+  interface ValidadorAntifraude
+  class PagFacilFactory
+  class BancoDoValeFactory
+  class PagFacilProcessador
+  class PagFacilComprovante
+  class PagFacilAntifraude
+  class BancoDoValeProcessador
+  class BancoDoValeComprovante
+  class BancoDoValeAntifraude
+  class ResultadoPagamento
+  FabricaPagamento <|.. PagFacilFactory
+  FabricaPagamento <|.. BancoDoValeFactory
+  ProcessadorPagamento <|.. PagFacilProcessador
+  GeradorComprovante <|.. PagFacilComprovante
+  ValidadorAntifraude <|.. PagFacilAntifraude
+  ProcessadorPagamento <|.. BancoDoValeProcessador
+  GeradorComprovante <|.. BancoDoValeComprovante
+  ValidadorAntifraude <|.. BancoDoValeAntifraude
+  PagFacilFactory ..> PagFacilProcessador : cria
+  PagFacilFactory ..> PagFacilComprovante : cria
+  PagFacilFactory ..> PagFacilAntifraude : cria
+  BancoDoValeFactory ..> BancoDoValeProcessador : cria
+  BancoDoValeFactory ..> BancoDoValeComprovante : cria
+  BancoDoValeFactory ..> BancoDoValeAntifraude : cria
+}
+
+class ServicoPagamento {
+  - fabrica: FabricaPagamento
+  - processador: ProcessadorPagamento
+  - geradorComprovante: GeradorComprovante
+  - validadorAntifraude: ValidadorAntifraude
+  + pagar(pedido): String
+}
+ServicoPagamento --> FabricaPagamento
+ServicoPagamento --> Pedido
+ProcessadorPagamento ..> ResultadoPagamento
+@enduml
